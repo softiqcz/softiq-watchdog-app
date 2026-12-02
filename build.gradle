@@ -49,6 +49,8 @@ dependencies {
     annotationProcessor 'org.projectlombok:lombok:1.18.40'
     // A declared dependency also exposes main output to IntelliJ's module classpath.
     automationImplementation sourceSets.main.output
+    // Tests exercise reporting hooks without executing operational suites.
+    testImplementation sourceSets.automation.output
     testImplementation 'org.mockito:mockito-core'
     testRuntimeOnly 'com.h2database:h2'
 }

@@ -72,3 +72,13 @@ for that recipient to avoid double counting. Internal emails to `info@softiq.cz`
 other membership types and unclassified recipients are excluded. This is a snapshot
 before 20:00, so later sends are not included. It uses recorded naive timestamps,
 which must follow Prague local time as the existing mail sender does in production.
+
+## Browser runner lifecycle
+
+Browser suites run under `xvfb-run --auto-servernum`, which waits for Xvfb readiness
+and removes its display/authentication state when the suite exits. Each runner has
+its own X11 socket namespace, and containers use Docker `--init` to reap child
+processes across runs. Keep the launcher for the persistent PROFESSIONAL runner
+in `gradle/deploy.gradle` consistent with `DockerComponent` for scheduled suites.
+Configuration failures (including ChromeDriver startup) are included in suite
+errors even if TestNG skips the sync; no screenshot is attempted without a browser.

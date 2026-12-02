@@ -61,17 +61,16 @@ class DockerComponent extends CoreDockerService implements IBaseService {
             + containerName
             + " || true && docker rm "
             + containerName
-            + " || true && docker run -d --name "
+            + " || true && docker run -d --init --name "
             + containerName
             + " --env-file "
             + runnerEnvFile
-            + " -e TZ=Europe/Prague -e DISPLAY=:99"
+            + " -e TZ=Europe/Prague"
             + " -e SPRING_PROFILE_ACTIVE=prod"
             + " -e MODE_SELECTOR=html"
             + " -e SOFTIQ_TEST_SCREENSHOT_DIR=/app/build/screenshots"
             + " -e SOFTIQ_TEST_SCREENSHOT_BASE_URL="
             + screenshotBaseUrl
-            + " -v /tmp/.X11-unix:/tmp/.X11-unix"
             + " --ipc=host --cap-add=SYS_ADMIN"
             + " -v /var/run/docker.sock:/var/run/docker.sock"
             + " -v "
@@ -79,9 +78,10 @@ class DockerComponent extends CoreDockerService implements IBaseService {
             + ":/app/build/screenshots"
             + " "
             + imageName
-            + " bash -c 'Xvfb :99 -screen 0 1920x1080x24 & export DISPLAY=:99 && java -Dsoftiq.test.screenshot.dir=/app/build/screenshots -jar /app/app.jar "
-            + xmlPath
-            + "'";
+            + " xvfb-run --auto-servernum --error-file=/dev/stderr"
+            + " --server-args='-screen 0 1920x1080x24 -nolisten tcp'"
+            + " java -Dsoftiq.test.screenshot.dir=/app/build/screenshots -jar /app/app.jar "
+            + xmlPath;
 
     try {
       Process process = new ProcessBuilder("sh", "-c", command).inheritIO().start();

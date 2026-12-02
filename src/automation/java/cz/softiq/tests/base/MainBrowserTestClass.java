@@ -3,6 +3,7 @@ package cz.softiq.tests.base;
 import static cz.softiq.core.configuration.profile.Profile.DEV;
 
 import com.codeborne.selenide.Configuration;
+import com.codeborne.selenide.WebDriverRunner;
 import cz.softiq.common.service.screenshot.IScreenshotService;
 import cz.softiq.common.service.test.ITestService;
 import cz.softiq.common.service.testng.ITestNGService;
@@ -24,6 +25,7 @@ import org.testng.ITestContext;
 import org.testng.ITestResult;
 import org.testng.annotations.*;
 
+@Listeners(SuiteConfigurationFailureListener.class)
 @SpringBootTest(classes = cz.softiq.watchdog.WatchdogApplication.class)
 @TestExecutionListeners(mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 public class MainBrowserTestClass extends AbstractTestNGSpringContextTests
@@ -130,6 +132,11 @@ public class MainBrowserTestClass extends AbstractTestNGSpringContextTests
 
   public void includeScreenshotOnFailure() {
     if (exceptions.size() == exceptionCountBeforeMethod) {
+      return;
+    }
+
+    if (!WebDriverRunner.hasWebDriverStarted()) {
+      exceptionCountBeforeMethod = exceptions.size();
       return;
     }
 
