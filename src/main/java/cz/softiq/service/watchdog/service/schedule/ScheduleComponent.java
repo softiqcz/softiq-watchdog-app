@@ -11,6 +11,7 @@ import cz.softiq.service.realiq.service.portfolio.IPortfolioRecordService;
 import cz.softiq.service.softiq.service.blog.IBlogService;
 import cz.softiq.service.softiq.service.email.IEmailService;
 import cz.softiq.service.softiq.service.reporting.IReportingService;
+import cz.softiq.service.watchdog.service.retention.IDataRetentionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -25,7 +26,8 @@ class ScheduleComponent
         IBaseService,
         IPortfolioRecordService,
         IEmailService,
-        IBlogService {
+        IBlogService,
+        IDataRetentionService {
 
   public void runMorningSuiteScheduledService() {
     log.info("Starting runMorningSuiteScheduledService");
@@ -51,7 +53,7 @@ class ScheduleComponent
     log.info("Starting deleteInActiveAccountsScheduledService");
     deleteInActiveAccounts(); // delete inactive, unpaid accounts
     deleteAccountScheduled(); // delete pending accounts
-    deleteOldWatchdogChildrenEstates(); // delete all watchdog children estates
+    deleteOldWatchdogChildrenEstates(); // delete offers older than three months for all watchdogs
   }
 
   public void runWatchDogOftenScheduledService() {

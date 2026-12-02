@@ -57,6 +57,10 @@ public interface IScheduleService extends IBeanProvider, IBaseService {
     getScheduleService().deleteOldTestReportsScheduledService();
   }
 
+  default void deleteExpiredRecords() {
+    getScheduleService().deleteExpiredRecords();
+  }
+
   default void runMakon() {
     getScheduleService().runMakon();
   }

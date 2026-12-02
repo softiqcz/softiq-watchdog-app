@@ -17,6 +17,7 @@ public class WatchdogIsolationTest {
               assertTrue(context.containsBean("dockerService"));
               assertFalse(context.containsBean("watchDogV2Controller"));
               assertFalse(context.containsBean("scheduleService"));
+              assertTrue(context.containsBean("dataRetentionService"));
             });
   }
 
@@ -32,11 +33,12 @@ public class WatchdogIsolationTest {
             context -> {
               assertNull(context.getStartupFailure());
               assertTrue(context.containsBean("scheduleService"));
+              assertTrue(context.containsBean("dataRetentionService"));
               var processor =
                   context.getBean(
                       org.springframework.scheduling.annotation.ScheduledAnnotationBeanPostProcessor
                           .class);
-              assertEquals(processor.getScheduledTasks().size(), 21);
+              assertEquals(processor.getScheduledTasks().size(), 22);
               assertFalse(context.containsBean("watchDogV2Controller"));
             });
   }

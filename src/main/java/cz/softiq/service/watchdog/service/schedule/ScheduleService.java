@@ -93,6 +93,11 @@ class ScheduleService {
     component.publishDueBlogPostsScheduledService();
   }
 
+  @Scheduled(cron = "0 15 16 * * *", zone = "Europe/Prague")
+  void deleteExpiredRecords() {
+    component.deleteExpiredRecords();
+  }
+
   void runMakon() {
     component.runMakon();
   }

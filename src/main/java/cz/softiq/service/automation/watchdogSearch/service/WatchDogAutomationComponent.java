@@ -14,6 +14,7 @@ import cz.softiq.service.watchdog.model.enums.*;
 import java.net.URI;
 import java.util.Locale;
 import java.util.Map;
+import java.util.StringJoiner;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
@@ -35,8 +36,7 @@ class WatchDogAutomationComponent implements IReportingService {
 
   public String setSearch(
       WatchDogEntity watchDog, MembershipEnum membership, Profile activeProfile) {
-    log.info(
-        "Starting " + watchDog.getSearchAddress() + " " + watchDog.getClient().getClientName());
+    log.info("{}", describeSearch(watchDog));
     WatchDogReportBuilder report = searchComponent.doSearch(watchDog, membership, activeProfile);
     return handleReporting(report, watchDog);
   }
@@ -164,6 +164,50 @@ class WatchDogAutomationComponent implements IReportingService {
         break;
     }
     return applicable;
+  }
+
+  private String describeSearch(WatchDogEntity watchDog) {
+    StringJoiner details = new StringJoiner(" | ");
+    addSearchDetail(
+        details, "Hlídací pes", watchDog.getId() == null ? null : watchDog.getId().toString());
+    addSearchDetail(
+        details,
+        "Klient",
+        watchDog.getClient() == null ? null : watchDog.getClient().getClientName());
+    addSearchDetail(details, "Lokalita", watchDog.getSearchAddress());
+    addSearchDetail(details, "Přesná adresa", watchDog.getExactAddress());
+    addSearchDetail(details, "Okolí", watchDog.getInRange());
+    addSearchDetail(details, "Nabídka", watchDog.getOfferType());
+    addSearchDetail(details, "Nemovitost", watchDog.getEstateType());
+    addSearchDetail(details, "Dispozice bytu", watchDog.getFlatCategory());
+    addSearchDetail(details, "Kategorie domu", watchDog.getHomeCategory());
+    addSearchDetail(details, "Kategorie pozemku", watchDog.getLandCategory());
+    addSearchDetail(details, "Komerční kategorie", watchDog.getComercialCategory());
+    addSearchDetail(details, "Ostatní kategorie", watchDog.getOtherCategory());
+    addSearchDetail(details, "Stav", watchDog.getEstateCondition());
+    addSearchDetail(details, "Cena od (Kč)", watchDog.getPriceFrom());
+    addSearchDetail(details, "Cena do (Kč)", watchDog.getPriceTo());
+    addSearchDetail(details, "Plocha od (m²)", watchDog.getUsableAreaFrom());
+    addSearchDetail(details, "Plocha do (m²)", watchDog.getUsableAreaTo());
+    addSearchDetail(details, "Podlaží od", watchDog.getFloorFrom());
+    addSearchDetail(details, "Podlaží do", watchDog.getFloorTo());
+    addSearchDetail(details, "Servery", watchDog.getRealityUrl());
+    return "Starting " + details;
+  }
+
+  private void addSearchDetail(StringJoiner details, String label, String value) {
+    if (!hasFilterValue(value == null ? null : value.trim())) {
+      return;
+    }
+    StringJoiner values = new StringJoiner(", ");
+    for (String item : value.split(";")) {
+      if (hasFilterValue(item.trim())) {
+        values.add(item.trim().replaceAll("[\\r\\n]+", " "));
+      }
+    }
+    if (values.length() > 0) {
+      details.add(label + ": " + values);
+    }
   }
 
   private boolean hasFilterValue(String value) {
