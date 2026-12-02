@@ -61,6 +61,10 @@ public interface IScheduleService extends IBeanProvider, IBaseService {
     getScheduleService().deleteExpiredRecords();
   }
 
+  default void sendDailyEmailSummary() {
+    getScheduleService().sendDailyEmailSummary();
+  }
+
   default void runMakon() {
     getScheduleService().runMakon();
   }

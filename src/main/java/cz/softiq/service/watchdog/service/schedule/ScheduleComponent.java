@@ -11,6 +11,7 @@ import cz.softiq.service.realiq.service.portfolio.IPortfolioRecordService;
 import cz.softiq.service.softiq.service.blog.IBlogService;
 import cz.softiq.service.softiq.service.email.IEmailService;
 import cz.softiq.service.softiq.service.reporting.IReportingService;
+import cz.softiq.service.watchdog.service.emailstats.IDailyEmailSummaryService;
 import cz.softiq.service.watchdog.service.retention.IDataRetentionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,7 +28,8 @@ class ScheduleComponent
         IPortfolioRecordService,
         IEmailService,
         IBlogService,
-        IDataRetentionService {
+        IDataRetentionService,
+        IDailyEmailSummaryService {
 
   public void runMorningSuiteScheduledService() {
     log.info("Starting runMorningSuiteScheduledService");

@@ -38,7 +38,29 @@ public class WatchdogIsolationTest {
                   context.getBean(
                       org.springframework.scheduling.annotation.ScheduledAnnotationBeanPostProcessor
                           .class);
-              assertEquals(processor.getScheduledTasks().size(), 22);
+              assertEquals(processor.getScheduledTasks().size(), 23);
+              var summaryTasks =
+                  processor.getScheduledTasks().stream()
+                      .map(org.springframework.scheduling.config.ScheduledTask::getTask)
+                      .filter(
+                          task ->
+                              task instanceof org.springframework.scheduling.config.CronTask cron
+                                  && cron.getExpression().equals("0 55 19 * * *"))
+                      .toList();
+              assertEquals(summaryTasks.size(), 1);
+              var method =
+                  org.springframework.util.ClassUtils.getUserClass(
+                          context.getBean("scheduleService"))
+                      .getDeclaredMethod("sendDailyEmailSummary");
+              assertEquals(
+                  method
+                      .getAnnotation(org.springframework.scheduling.annotation.Scheduled.class)
+                      .zone(),
+                  "Europe/Prague");
+              assertEquals(
+                  org.springframework.test.util.ReflectionTestUtils.getField(
+                      context.getBean("dailyEmailSummaryComponent"), "recipient"),
+                  "info@softiq.cz");
               assertFalse(context.containsBean("watchDogV2Controller"));
             });
   }

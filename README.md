@@ -56,3 +56,19 @@ Deployment tasks and remote commands are defined directly in `gradle/deploy.grad
 Reload the Gradle project after source-set changes. Choose `softiq-watchdog-app.automation` as the TestNG classpath module and select the suite from `src/automation/resources`, not `build/resources`. Set the working directory to the watchdog project root. Keep `MODE_SELECTOR=gui` and `SPRING_PROFILE_ACTIVE=dev` for local GUI development.
 
 Watchdog configuration lives under `src/main/resources/config/` so Spring Boot gives it precedence over the old core library's root `application.properties`. It automatically imports the project-root `.env` as properties. A separate `SPRING_CONFIG_IMPORT` run variable is unnecessary when the working directory is correct. The automation source set declares a dependency on main output, including its configuration resources, for IDE imports as well as Gradle builds.
+
+## Daily email summary
+
+The `prod-scheduled` scheduler sends a daily email summary at **19:55 Europe/Prague** to
+`info@softiq.cz`. Override the recipient with `softiq.reporting.daily-email-recipient`
+(`SOFTIQ_REPORTING_DAILY_EMAIL_RECIPIENT`). The sender uses `spring.mail.username`.
+The report adapts the existing SOFTIQ test-report email template and shows PREMIUM,
+PROFESSIONAL and BASIC counts, including zeros and their combined total.
+
+Counts come from `reporting` records timestamped from local midnight (inclusive) to
+report generation (exclusive). They cover all email subjects to recipients with a
+current active membership; if multiple memberships are active, the highest ID wins
+for that recipient to avoid double counting. Internal emails to `info@softiq.cz`,
+other membership types and unclassified recipients are excluded. This is a snapshot
+before 20:00, so later sends are not included. It uses recorded naive timestamps,
+which must follow Prague local time as the existing mail sender does in production.
