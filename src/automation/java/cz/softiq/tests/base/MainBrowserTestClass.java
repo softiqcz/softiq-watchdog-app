@@ -1,14 +1,12 @@
 package cz.softiq.tests.base;
 
-import static cz.softiq.core.configuration.profile.Profile.DEV;
-
 import com.codeborne.selenide.Configuration;
 import com.codeborne.selenide.WebDriverRunner;
+import cz.softiq.common.browser.DriverFactory;
 import cz.softiq.common.service.screenshot.IScreenshotService;
 import cz.softiq.common.service.test.ITestService;
 import cz.softiq.common.service.testng.ITestNGService;
 import cz.softiq.core.service.ICoreSoftiqService;
-import cz.softiq.core.testExecution.DriverFactory;
 import cz.softiq.service.automation.watchdogSearch.service.IWatchDogService;
 import cz.softiq.service.softiq.service.email.IEmailService;
 import java.time.LocalDateTime;
@@ -50,9 +48,6 @@ public class MainBrowserTestClass extends AbstractTestNGSpringContextTests
 
   @BeforeClass
   public void beforeClass() {
-    if (getActiveProfile().equals(DEV)) {
-      //            DriverFactory.HEADLESS = false;
-    }
     Configuration.reportsFolder = getScreenshotDir();
     cleanupOldScreenshots();
   }

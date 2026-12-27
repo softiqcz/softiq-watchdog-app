@@ -68,6 +68,8 @@ class DockerComponent extends CoreDockerService implements IBaseService {
             + " -e TZ=Europe/Prague"
             + " -e SPRING_PROFILE_ACTIVE=prod"
             + " -e MODE_SELECTOR=html"
+            + " -e SOFTIQ_BROWSER_HEADLESS=true"
+            + " -e SOFTIQ_BROWSER_LOG_DIR=/app/build/screenshots/browser-logs"
             + " -e SOFTIQ_TEST_SCREENSHOT_DIR=/app/build/screenshots"
             + " -e SOFTIQ_TEST_SCREENSHOT_BASE_URL="
             + screenshotBaseUrl
@@ -78,8 +80,6 @@ class DockerComponent extends CoreDockerService implements IBaseService {
             + ":/app/build/screenshots"
             + " "
             + imageName
-            + " xvfb-run --auto-servernum --error-file=/dev/stderr"
-            + " --server-args='-screen 0 1920x1080x24 -nolisten tcp'"
             + " java -Dsoftiq.test.screenshot.dir=/app/build/screenshots -jar /app/app.jar "
             + xmlPath;
 

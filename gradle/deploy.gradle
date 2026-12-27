@@ -65,10 +65,10 @@ docker run -d --init --name softiq-watchdog-app-v2 --restart unless-stopped \\
   -v "$screenshots:/app/build/screenshots" "$image"
 docker run -d --init --name watchdog-sync-professional-v2 --restart unless-stopped \\
   --env-file watchdog.env -e TZ=Europe/Prague -e SPRING_PROFILE_ACTIVE=prod \\
-  -e MODE_SELECTOR=html -e SOFTIQ_TEST_SCREENSHOT_DIR=/app/build/screenshots \\
+  -e MODE_SELECTOR=html -e SOFTIQ_BROWSER_HEADLESS=true -e SOFTIQ_BROWSER_LOG_DIR=/app/build/screenshots/browser-logs -e SOFTIQ_TEST_SCREENSHOT_DIR=/app/build/screenshots \\
   -e SOFTIQ_TEST_SCREENSHOT_BASE_URL=http://svemar04.local:8081 \\
   -v "$screenshots:/app/build/screenshots" --ipc=host \\
-  "$image" xvfb-run --auto-servernum --error-file=/dev/stderr --server-args='-screen 0 1920x1080x24 -nolisten tcp' java -jar /app/app.jar watchdog/watchDogSyncProfessional.xml
+  "$image" java -jar /app/app.jar watchdog/watchDogSyncProfessional.xml
 '''
         deploymentProcesses.exec {
             commandLine 'ssh', deploymentHost, 'bash', '-s', '--', project.version.toString().replaceFirst(/-RELEASE$/, '')

@@ -46,7 +46,7 @@ public class SrealityPage
         IScraperService,
         ICoreSoftiqService {
 
-  private final SelenideElement exactAdressInput =
+  private SelenideElement exactAdressInput =
       $x("//input[@placeholder='Zadejte adresu, ulici, obec nebo stát']");
 
   private static void setTypeOfLabelText(String labelText, String[] types) {
@@ -172,6 +172,7 @@ public class SrealityPage
             .$$("[data-e2e='multi-locality-chip']")
             .findBy(Condition.text(address))
             .shouldBe(Condition.visible, timeout);
+    exactAdressInput = $x("//input[@placeholder='Zadejte další lokalitu']");
     exactAdressInput.shouldHave(Condition.exactValue(""), timeout);
 
     if (StringUtils.isNotBlank(inRange) && !"Nezadáno".equalsIgnoreCase(inRange.trim())) {

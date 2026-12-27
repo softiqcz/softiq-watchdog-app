@@ -75,10 +75,12 @@ which must follow Prague local time as the existing mail sender does in producti
 
 ## Browser runner lifecycle
 
-Browser suites run under `xvfb-run --auto-servernum`, which waits for Xvfb readiness
-and removes its display/authentication state when the suite exits. Each runner has
-its own X11 socket namespace, and containers use Docker `--init` to reap child
-processes across runs. Keep the launcher for the persistent PROFESSIONAL runner
-in `gradle/deploy.gradle` consistent with `DockerComponent` for scheduled suites.
-Configuration failures (including ChromeDriver startup) are included in suite
-errors even if TestNG skips the sync; no screenshot is attempted without a browser.
+Production browser suites use `SOFTIQ_BROWSER_HEADLESS=true` and run Chrome directly,
+without Xvfb or DISPLAY. Local GUI runs default to headed Chrome; override with
+`SOFTIQ_BROWSER_HEADLESS` or `-Dsoftiq.browser.headless`. ChromeDriver communicates
+with Chrome through `--remote-debugging-pipe`, without the DevToolsActivePort file.
+A failed session startup is retried once with a fresh isolated profile after cleanup.
+ChromeDriver WARNING logs are kept in `SOFTIQ_BROWSER_LOG_DIR` (production:
+`/app/build/screenshots/browser-logs`, local: `build/browser-logs`). Containers use
+Docker `--init` to reap child processes. Configuration failures are included in
+suite errors, and no screenshot is attempted without a browser.
